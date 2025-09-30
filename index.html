@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CER项目管理平台</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <!-- 侧边栏 -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h1>CER项目</h1>
+            <p>自动化生成系统</p>
+        </div>
+        <nav class="nav-menu">
+            <div class="nav-item active" data-page="overview">项目概览</div>
+            <div class="nav-item" data-page="timeline">时间线</div>
+            <div class="nav-item" data-page="modules">模块管理</div>
+            <div class="nav-item" data-page="architecture">技术架构</div>
+            <div class="nav-item" data-page="quality">质量保证</div>
+        </nav>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="main-content">
+        <header class="header">
+            <h1 id="page-title">项目概览</h1>
+            <div class="header-actions">
+                <button class="btn btn-secondary" onclick="exportData('pdf')">导出PDF</button>
+                <button class="btn btn-secondary" onclick="exportData('markdown')">导出Markdown</button>
+                <button class="btn btn-primary" onclick="toggleEditMode()">编辑模式</button>
+            </div>
+        </header>
+
+        <div id="content-area">
+            <!-- 动态加载内容 -->
+        </div>
+    </div>
+
+    <!-- 编辑器模态框 -->
+    <div id="editor-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>编辑模块</h2>
+                <button onclick="closeEditor()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="text" id="edit-title" placeholder="标题">
+                <textarea id="edit-content" placeholder="内容（支持Markdown）"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeEditor()">取消</button>
+                <button class="btn btn-primary" onclick="saveModule()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/app.js"></script>
+</body>
+</html>

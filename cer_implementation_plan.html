@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CER报告自动化生成系统 - 实施方案</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 40px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+        
+        .header p {
+            font-size: 20px;
+            opacity: 0.9;
+        }
+        
+        .timeline {
+            padding: 40px;
+            background: #f8f9fa;
+        }
+        
+        .timeline h2 {
+            text-align: center;
+            font-size: 32px;
+            margin-bottom: 40px;
+            color: #333;
+        }
+        
+        .timeline-items {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+        }
+        
+        .timeline-item {
+            flex: 1;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .timeline-item:hover {
+            transform: translateY(-10px);
+        }
+        
+        .timeline-item h3 {
+            color: #667eea;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        .timeline-item .date {
+            color: #999;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        
+        .timeline-item ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .timeline-item li {
+            padding: 8px 0;
+            color: #666;
+            position: relative;
+            padding-left: 20px;
+        }
+        
+        .timeline-item li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+        }
+        
+        .section {
+            padding: 60px 40px;
+        }
+        
+        .section:nth-child(even) {
+            background: #f8f9fa;
+        }
+        
+        .section-title {
+            font-size: 36px;
+            color: #333;
+            margin-bottom: 40px;
+            padding-bottom: 15px;
+            border-bottom: 4px solid #667eea;
+            display: inline-block;
+        }
+        
+        .module-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+        
+        .module-card {
+            background: white;
+            border-radius: 15px;
+            padding: 35px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-left: 5px solid #667eea;
+            transition: all 0.3s;
+        }
+        
+        .module-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+        
+        .module-card h3 {
+            font-size: 24px;
+            color: #667eea;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .module-card .icon {
+            font-size: 28px;
+        }
+        
+        .module-card .content {
+            color: #666;
+            line-height: 1.8;
+        }
+        
+        .module-card .highlight {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 3px solid #ffc107;
+        }
+        
+        .module-card .metrics {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .metric {
+            background: #e9ecef;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #495057;
+        }
+        
+        .metric strong {
+            color: #667eea;
+        }
+        
+        .team-tag {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-top: 15px;
+        }
+        
+        .flow-diagram {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            margin: 30px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .flow-step {
+            display: flex;
+            align-items: center;
+            margin: 20px 0;
+            font-size: 18px;
+        }
+        
+        .flow-step .step-number {
+            background: #667eea;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 20px;
+            flex-shrink: 0;
+        }
+        
+        .flow-step .step-content {
+            flex: 1;
+            color: #333;
+        }
+        
+        .arrow {
+            text-align: center;
+            color: #667eea;
+            font-size: 24px;
+            margin: 10px 0;
+        }
+        
+        .architecture {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 40px;
+            border-radius: 15px;
+            margin: 30px 0;
+        }
+        
+        .arch-layer {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 15px 0;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        .arch-layer h4 {
+            color: #667eea;
+            font-size: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .arch-components {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .component {
+            background: #e9ecef;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #495057;
+        }
+        
+        .key-points {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .key-points h4 {
+            color: #856404;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        
+        .key-points ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .key-points li {
+            padding: 8px 0;
+            color: #856404;
+            position: relative;
+            padding-left: 25px;
+        }
+        
+        .key-points li:before {
+            content: "⚡";
+            position: absolute;
+            left: 0;
+        }
+        
+        .footer {
+            background: #2d3748;
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .footer h3 {
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+        
+        .deliverables {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .deliverable-item {
+            text-align: center;
+        }
+        
+        .deliverable-item .icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+        
+        .deliverable-item p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>CER报告自动化生成系统</h1>
+            <p>基于LLM的智能化临床评估报告解决方案</p>
+        </div>
+        
+        <!-- Timeline -->
+        <div class="timeline">
+            <h2>📅 项目时间线</h2>
+            <div class="timeline-items">
+                <div class="timeline-item">
+                    <h3>Phase 1: MVP</h3>
+                    <div class="date">10月15日 - 10月31日</div>
+                    <ul>
+                        <li>核心解析模块开发</li>
+                        <li>LLM Prompt设计</li>
+                        <li>单章节验证</li>
+                        <li>8份CER回归测试</li>
+                    </ul>
+                </div>
+                <div class="timeline-item">
+                    <h3>Phase 2: 完整功能</h3>
+                    <div class="date">11月1日 - 11月15日</div>
+                    <ul>
+                        <li>全章节集成</li>
+                        <li>Chatbot系统</li>
+                        <li>Review机制</li>
+                        <li>端到端测试</li>
+                    </ul>
+                </div>
+                <div class="timeline-item">
+                    <h3>Phase 3: UI交付</h3>
+                    <div class="date">11月16日 - 11月27日</div>
+                    <ul>
+                        <li>界面开发</li>
+                        <li>性能优化</li>
+                        <li>Demo准备</li>
+                        <li>✨ 11.27展示</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Module 1: 基础章节 -->
+        <div class="section">
+            <h2 class="section-title">📄 模块一：基础章节自动化</h2>
+            <div class="module-grid">
+                <div class="module-card">
+                    <h3><span class="icon">🔧</span>第一、二、三、五、六、七、八章节</h3>
+                    <div class="content">
+                        <p><strong>技术方案：</strong>固定特征正则抽取 + Hardcode写死 + Json框架</p>
+                        
+                        <div class="highlight">
+                            <strong>处理流程：</strong><br>
+                            PTR Word文档 → 章节定位 → 正则表达式抽取 → JSON结构化 → 模板填充 → Word输出
+                        </div>
+                        
+                        <p><strong>第八章节特殊处理：</strong><br>
+                        从Input文件中定义文件名填充进去，0925初稿已完成验证框架</p>
+                        
+                        <div class="metrics">
+                            <div class="metric"><strong>准确率：</strong> 100%</div>
+                            <div class="metric"><strong>处理速度：</strong> &lt;5秒/章节</div>
+                            <div class="metric"><strong>技术：</strong> python-docx + 正则引擎</div>
+                        </div>
+                        
+                        <div class="team-tag">👥 负责团队：HJN</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Module 2: 对标表 -->
+        <div class="section">
+            <h2 class="section-title">📊 模块二：产品对比器械对标表</h2>
+            <div class="module-grid">
+                <div class="module-card">
+                    <h3><span class="icon">🎯</span>第四章节 2.1 对标分析</h3>
+                    <div class="content">
+                        <p><strong>核心功能：</strong>智能差异性分析 + 规则映射</p>
+                        
+                        <div class="flow-diagram">
+                            <div class="flow-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">从PTR Word提取产品参数表格（统一在第二章附录）</div>
+                            </div>
+                            <div class="arrow">↓</div>
+                            <div class="flow-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">Input材料补充 + DCU数据融合</div>
+                            </div>
+                            <div class="arrow">↓</div>
+                            <div class="flow-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">字符级差异对比 + 规则库匹配</div>
+                            </div>
+                            <div class="arrow">↓</div>
+                            <div class="flow-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">生成结构化差异分析结果</div>
+                            </div>
+                        </div>
+                        
+                        <div class="highlight">
+                            <strong>三级差异分类：</strong><br>
+                            <strong>Level 0</strong> - 无差异：字符完全一致<br>
+                            <strong>Level 1</strong> - 有差异但无参数变化：配置名称变化但规格相同<br>
+                            <strong>Level 2</strong> - 有差异且规格参数变化：实质性技术差异
+                        </div>
+                        
+                        <div class="key-points">
+                            <h4>关键技术点</h4>
+                            <ul>
+                                <li>若相同则合并单元格，若不同则高亮差异</li>
+                                <li>规则库覆盖率目标：≥80%</li>
+                                <li>人工review兜底机制</li>
+                                <li>支持性资料：有差异写模板，无差异空着</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="metrics">
+                            <div class="metric"><strong>规则覆盖：</strong> ≥80%</div>
+                            <div class="metric"><strong>分析准确率：</strong> ≥85%</div>
+                            <div class="metric"><strong>处理时间：</strong> &lt;10秒/对比项</div>
+                        </div>
+                        
+                        <div class="team-tag">👥 需求文档：HJN+ZXH | 开发：ZXH | V&V：HJN+ZX | QA：HJN+ZXH</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Module 3: LLM核心 -->
+        <div class="section">
+            <h2 class="section-title">🤖 模块三：LLM智能推理核心</h2>
+            <div class="module-grid">
+                <div class="module-card">
+                    <h3><span class="icon">🧠</span>第四章节 2.2.1+2.2.2 LLM分析引擎</h3>
+                    <div class="content">
+                        <p><strong>核心价值：</strong>2.1完成后，专家review并提供新输入 → LLM理解指令 → 调用模块 → 输出完整reasoning过程</p>
+                        
+                        <div class="architecture">
+                            <div class="arch-layer">
+                                <h4>🎤 输入层：Chatbot交互</h4>
+                                <div class="arch-components">
+                                    <div class="component">结构化指令（Phase 2）</div>
+                                    <div class="component">自然语言理解（Phase 3）</div>
+                                </div>
+                            </div>
+                            
+                            <div class="arch-layer">
+                                <h4>⚙️ 处理层：模块调度</h4>
+                                <div class="arch-components">
+                                    <div class="component">Word解析模块</div>
+                                    <div class="component">规则映射模块</div>
+                                    <div class="component">LLM推理模块</div>
+                                    <div class="component">模板填充模块</div>
+                                </div>
+                            </div>
+                            
+                            <div class="arch-layer">
+                                <h4>📝 输出层：结构化分析</h4>
+                                <div class="arch-components">
+                                    <div class="component">对比内容</div>
+                                    <div class="component">对比结论</div>
+                                    <div class="component">判断理由</div>
+                                    <div class="component">判断结果分析</div>
+                                    <div class="component">数据来源</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="highlight">
+                            <strong>Reasoning思维链：</strong><br>
+                            输入数据 → 规则匹配 → 差异识别 → 临床影响评估 → 结论生成 → 来源追溯
+                        </div>
+                        
+                        <div class="key-points">
+                            <h4>Review反馈闭环机制</h4>
+                            <ul>
+                                <li>结构化反馈表单：定位问题类型、具体修改建议</li>
+                                <li>后期升级：自然语言反馈直接定位JSON块修改</li>
+                                <li>版本控制：保留历史修改记录</li>
+                                <li>QA对话系统：回答用户对报告的疑问</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="metrics">
+                            <div class="metric"><strong>调用成功率：</strong> ≥95%</div>
+                            <div class="metric"><strong>Reasoning完整性：</strong> 100%</div>
+                            <div class="metric"><strong>人工修改率：</strong> &lt;30%</div>
+                            <div class="metric"><strong>响应时间：</strong> &lt;30秒</div>
+                        </div>
+                        
+                        <div class="team-tag">👥 需求：HJN+ZXH | Prompt工程：XZR | 开发：Software Engineer | V&V：Team+CUC</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Module 4: 模板处理 -->
+        <div class="section">
+            <h2 class="section-title">📋 模块四：模板化处理</h2>
+            <div class="module-grid">
+                <div class="module-card">
+                    <h3><span class="icon">📌</span>第四章节 2.2.3+2.2.4 DCU数据融合</h3>
+                    <div class="content">
+                        <p><strong>处理逻辑：</strong>在2.2.1+2.2.2基础上，使用DCU更新后的Input原样抓取填充</p>
+                        
+                        <div class="flow-diagram">
+                            <div class="flow-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">接收DCU部门提供的更新后Input文件</div>
+                            </div>
+                            <div class="arrow">↓</div>
+                            <div class="flow-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">解析结构化数据（Excel/JSON格式）</div>
+                            </div>
+                            <div class="arrow">↓</div>
+                            <div class="flow-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">原样映射到模板占位符（保留格式）</div>
+                            </div>
+                            <div class="arrow">↓</div>
+                            <div class="flow-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">生成最终Word文档</div>
+                            </div>
+                        </div>
+                        
+                        <div class="highlight">
+                            <strong>关键要求：</strong><br>
+                            • 字段映射正确性：100%<br>
+                            • 格式保持：完全一致（字体、缩进、表格样式）<br>
+                            • 无需LLM处理：直接数据填充
+                        </div>
+                        
+                        <div class="metrics">
+                            <div class="metric"><strong>映射准确率：</strong> 100%</div>
+                            <div class="metric"><strong>格式一致性：</strong> 完全保持</div>
+                            <div class="metric"><strong>处理速度：</strong> &lt;3秒</div>
+                        </div>
+                        
+                        <div class="team-tag">👥 需求文档+QA：HJN+ZXH</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Module 5: 文献检索 -->
+        <div class="section">
+            <h2 class="section-title">🔍 模块五：文献检索与爬虫</h2>
+            <div class="module-grid">
+                <div class="module-card">
+                    <h3><span class="icon">📚</span>第四章节 3 智能文献搜索</h3>
+                    <div class="content">
+                        <p><strong>核心功能：</strong>访问Pubmed按预定逻辑搜索文献 + 自动化爬虫工具 + 模板内容抓取</p>
+                        
+                        <div class="flow-diagram">
+                            <div class="flow-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">人类设定关键词规则（产品类型、时间范围、文献类型）</div>
+                            </div>
+                            <div class="arrow">↓</div>
+                            <div class="flow-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">Pubmed API搜索 + MCP Browser爬取</div>
+                            </div>
+                            <div class="arrow">↓</div>
+                            <div class="flow-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">自动去重 + 相关性筛选</div>
+                            </div>
+                            <div class="arrow">↓</div>
+                            <div class="flow-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">返回结构化文献列表 + BU Input抓取</div>
+                            </div>
+                        </div>
+                        
+                        <div class="highlight">
+                            <strong>关键词规则库示例：</strong><br>
+                            • 产品类型：心脏支架<br>
+                            • 必选关键词：stent, coronary<br>
+                            • 时间范围：2019-2024<br>
+                            • 文献类型：Clinical Trial, Meta-Analysis
+                        </div>
+                        
+                        <div class="key-points">
+                            <h4>技术工具</h4>
+                            <ul>
+                                <li>Pubmed API：官方接口批量检索</li>
+                                <li>开源爬虫：Selenium/Scrapy动态页面抓取</li>
+                                <li>MCP Browser：模板内容自动化捕捉</li>
+                                <li>视觉捕捉：截图识别特定格式内容</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="metrics">
+                            <div class="metric"><strong>检索准确率：</strong> ≥90%</div>
+                            <div class="metric"><strong>去重率：</strong> 100%</div>
+                            <div class="metric"><strong>处理速度：</strong> 50篇 &lt;5分钟</div>
+                        </div>
+                        
+                        <div class="team-tag">👥 功能开发：Software Engineer | V&V：Team+CUC</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Module 6: UI -->
+        <div class="section">
+            <h2 class="section-title">🖥️ 模块六：用户交互界面</h2>
+            <div class="module-grid">
+                <div class="module-card">
+                    <h3><span class="icon">🎨</span>UI界面 - 工作流与前端设计</h3>
+                    <div class="content">
+                        <p><strong>设计理念：</strong>简洁高效的工作流定义 + 直观的文件目录管理 + 流畅的交互体验</p>
+                        
+                        <div class="architecture">
+                            <div class="arch-layer">
+                                <h4>📂 文件上传页</h4>
+                                <div class="arch-components">
+                                    <div class="component">PTR Word文档</div>
+                                    <div class="component">Input材料</div>
+                                    <div class="component">DCU更新文件</div>
+                                    <div class="component">产品信息配置</div>
+                                </div>
+                            </div>
+                            
+                            <div class="arch-layer">
+                                <h4>⚙️ 处理监控页</h4>
+                                <div class="arch-components">
+                                    <div class="component">章节处理进度</div>
+                                    <div class="component">实时状态显示</div>
+                                    <div class="component">错误提示</div>
+                                </div>
+                            </div>
+                            
+                            <div class="arch-layer">
+                                <h4>✅ Review反馈页</h4>
+                                <div class="arch-components">
+                                    <div class="component">差异分析展示</div>
+                                    <div class="component">反馈表单</div>
+                                    <div class="component">修改建议提交</div>
+                                </div>
+                            </div>
+                            
+                            <div class="arch-layer">
+                                <h4>💬 Chatbot交互页</h4>
+                                <div class="arch-components">
+                                    <div class="component">结构化指令输入</div>
+                                    <div class="component">上下文对话</div>
+                                    <div class="component">QA问答系统</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="highlight">
+                            <strong>工作流目录结构：</strong><br>
+                            📁 Input/ - 输入文件（PTR、Input材料、DCU更新）<br>
+                            📁 Output/ - 输出文件（draft草稿、reviewed审核后、final最终版）<br>
+                            📁 Config/ - 配置文件（规则库、模板）<br>
+                            📁 Logs/ - 日志文件（处理记录、错误追踪）
+                        </div>
+                        
+                        <div class="key-points">
+                            <h4>核心功能特性</h4>
+                            <ul>
+                                <li>拖拽式文件上传，支持批量处理</li>
+                                <li>实时进度条，可视化处理状态</li>
+                                <li>章节级审核，支持单独修改</li>
+                                <li>版本对比功能，追踪修改历史</li>
+                                <li>一键导出Word，保留完整格式</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="metrics">
+                            <div class="metric"><strong>响应速度：</strong> &lt;2秒</div>
+                            <div class="metric"><strong>文件大小限制：</strong> 50MB</div>
+                            <div class="metric"><strong>并发处理：</strong> 3份文档</div>
+                            <div class="metric"><strong>技术栈：</strong> Streamlit</div>
+                        </div>
+                        
+                        <div class="team-tag">👥 UI设计开发：XZR</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Technical Architecture -->
+        <div class="section">
+            <h2 class="section-title">🏗️ 技术架构总览</h2>
+            
+            <div class="architecture">
+                <h3 style="text-align: center; color: #667eea; margin-bottom: 30px;">系统分层架构</h3>
+                
+                <div class="arch-layer">
+                    <h4>🖥️ 前端层 (UI Layer)</h4>
+                    <div class="arch-components">
+                        <div class="component">Streamlit Web Interface</div>
+                        <div class="component">文件上传管理</div>
+                        <div class="component">实时状态监控</div>
+                        <div class="component">交互式Review</div>
+                    </div>
+                </div>
+                
+                <div class="arrow">↓</div>
+                
+                <div class="arch-layer">
+                    <h4>⚙️ 应用层 (Application Layer)</h4>
+                    <div class="arch-components">
+                        <div class="component">Chatbot Handler</div>
+                        <div class="component">Workflow Orchestrator</div>
+                        <div class="component">Review Manager</div>
+                        <div class="component">Version Controller</div>
+                    </div>
+                </div>
+                
+                <div class="arrow">↓</div>
+                
+                <div class="arch-layer">
+                    <h4>🔧 服务层 (Service Layer)</h4>
+                    <div class="arch-components">
+                        <div class="component">Document Parser</div>
+                        <div class="component">LLM Reasoner</div>
+                        <div class="component">Rule Engine</div>
+                        <div class="component">Template Engine</div>
+                    </div>
+                </div>
+                
+                <div class="arrow">↓</div>
+                
+                <div class="arch-layer">
+                    <h4>💾 数据层 (Data Layer)</h4>
+                    <div class="arch-components">
+                        <div class="component">PTR Documents</div>
+                        <div class="component">Rules Database</div>
+                        <div class="component">Templates</div>
+                        <div class="component">Processing Logs</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 40px;">
+                <h3 style="color: #667eea; margin-bottom: 20px;">核心技术栈</h3>
+                <div class="module-grid">
+                    <div class="module-card">
+                        <h3><span class="icon">🐍</span>开发语言</h3>
+                        <div class="content">
+                            <div class="metrics">
+                                <div class="metric">Python 3.10+</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="module-card">
+                        <h3><span class="icon">🤖</span>LLM相关</h3>
+                        <div class="content">
+                            <div class="metrics">
+                                <div class="metric">LangChain</div>
+                                <div class="metric">公司批准大模型</div>
+                                <div class="metric">Pydantic验证</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="module-card">
+                        <h3><span class="icon">📄</span>文档处理</h3>
+                        <div class="content">
+                            <div class="metrics">
+                                <div class="metric">python-docx</div>
+                                <div class="metric">Jinja2模板</div>
+                                <div class="metric">正则引擎</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="module-card">
+                        <h3><span class="icon">🎨</span>前端界面</h3>
+                        <div class="content">
+                            <div class="metrics">
+                                <div class="metric">Streamlit</div>
+                                <div class="metric">响应式设计</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="module-card">
+                        <h3><span class="icon">🕷️</span>数据爬取</h3>
+                        <div class="content">
+                            <div class="metrics">
+                                <div class="metric">Selenium</div>
+                                <div class="metric">Scrapy</div>
+                                <div class="metric">Pubmed API</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="module-card">
+                        <h3><span class="icon">📊</span>数据管理</h3>
+                        <div class="content">
+                            <div class="metrics">
+                                <div class="metric">Pandas</div>
+                                <div class="metric">JSON Schema</div>
+                                <div class="metric">Loguru日志</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quality Assurance -->
+        <div class="section">
+            <h2 class="section-title">✅ 质量保证体系</h2>
+            
+            <div class="module-grid">
+                <div class="module-card">
+                    <h3><span class="icon">🎯</span>准确性指标</h3>
+                    <div class="content">
+                        <div class="metrics">
+                            <div class="metric"><strong>文档解析：</strong> 100%</div>
+                            <div class="metric"><strong>规则匹配：</strong> ≥80%</div>
+                            <div class="metric"><strong>LLM分析：</strong> ≥85%</div>
+                        </div>
+                        <p style="margin-top: 15px; color: #666;">硬性要求：文档解析必须达到100%准确率</p>
+                    </div>
+                </div>
+                
+                <div class="module-card">
+                    <h3><span class="icon">⚡</span>效率指标</h3>
+                    <div class="content">
+                        <div class="metrics">
+                            <div class="metric"><strong>单份CER：</strong> &lt;5分钟</div>
+                            <div class="metric"><strong>LLM响应：</strong> &lt;30秒</div>
+                            <div class="metric"><strong>并发处理：</strong> 3份同时</div>
+                        </div>
+                        <p style="margin-top: 15px; color: #666;">不含人工review时间</p>
+                    </div>
+                </div>
+                
+                <div class="module-card">
+                    <h3><span class="icon">🛡️</span>稳定性指标</h3>
+                    <div class="content">
+                        <div class="metrics">
+                            <div class="metric"><strong>系统可用性：</strong> ≥99%</div>
+                            <div class="metric"><strong>调用成功率：</strong> ≥95%</div>
+                            <div class="metric"><strong>错误恢复：</strong> &lt;1分钟</div>
+                        </div>
+                        <p style="margin-top: 15px; color: #666;">包含3次自动重试机制</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="key-points" style="margin-top: 30px;">
+                <h4>三级Review流程</h4>
+                <ul>
+                    <li><strong>Level 1 自动验证：</strong>Schema验证、规则库一致性检查、数据来源完整性</li>
+                    <li><strong>Level 2 专家Review：</strong>差异分析合理性、临床影响准确性、格式规范性</li>
+                    <li><strong>Level 3 最终审批：</strong>完整性检查、跨章节一致性、法规符合性</li>
+                </ul>
+            </div>
+            
+            <div style="margin-top: 30px;">
+                <h3 style="color: #667eea; margin-bottom: 20px;">测试策略</h3>
+                <div class="flow-diagram">
+                    <div class="flow-step">
+                        <div class="step-number">1</div>
+                        <div class="step-content"><strong>单元测试：</strong>每个功能模块，覆盖率≥80%</div>
+                    </div>
+                    <div class="arrow">↓</div>
+                    <div class="flow-step">
+                        <div class="step-number">2</div>
+                        <div class="step-content"><strong>集成测试：</strong>模块间接口，0 Critical Bug</div>
+                    </div>
+                    <div class="arrow">↓</div>
+                    <div class="flow-step">
+                        <div class="step-number">3</div>
+                        <div class="step-content"><strong>回归测试：</strong>8份历史CER文档，100%一致性验证</div>
+                    </div>
+                    <div class="arrow">↓</div>
+                    <div class="flow-step">
+                        <div class="step-number">4</div>
+                        <div class="step-content"><strong>性能测试：</strong>端到端流程，&lt;5分钟/报告</div>
+                    </div>
+                    <div class="arrow">↓</div>
+                    <div class="flow-step">
+                        <div class="step-number">5</div>
+                        <div class="step-content"><strong>用户验收：</strong>完整Demo展示，业务需求验证</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Risk Management -->
+        <div class="section">
+            <h2 class="section-title">⚠️ 风险管理</h2>
+            
+            <div class="module-grid">
+                <div class="module-card">
+                    <h3><span class="icon">🔴</span>高风险项</h3>
+                    <div class="content">
+                        <div class="highlight">
+                            <strong>风险1：Word解析失败</strong><br>
+                            <strong>缓解：</strong>多库备选方案(python-docx/docx2python) + 人工兜底
+                        </div>
+                        <div class="highlight">
+                            <strong>风险2：LLM输出不稳定</strong><br>
+                            <strong>缓解：</strong>强制JSON mode + 3次重试 + 人工Review
+                        </div>
+                        <div class="highlight">
+                            <strong>风险3：时间延误</strong><br>
+                            <strong>缓解：</strong>MVP优先策略 + 敏捷迭代开发
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="module-card">
+                    <h3><span class="icon">🟡</span>中风险项</h3>
+                    <div class="content">
+                        <div class="highlight">
+                            <strong>风险4：规则库不完善</strong><br>
+                            <strong>缓解：</strong>持续迭代更新 + LLM兜底分析
+                        </div>
+                        <div class="highlight">
+                            <strong>风险5：产品线差异大</strong><br>
+                            <strong>缓解：</strong>规则库分类管理 + 模板可配置
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="module-card">
+                    <h3><span class="icon">🟢</span>低风险项</h3>
+                    <div class="content">
+                        <div class="highlight">
+                            <strong>风险6：性能瓶颈</strong><br>
+                            <strong>缓解：</strong>异步处理 + 缓存优化 + 批处理
+                        </div>
+                        <div class="highlight">
+                            <strong>风险7：法规变更</strong><br>
+                            <strong>缓解：</strong>模板化设计便于快速调整
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Key Highlights -->
+        <div class="section">
+            <h2 class="section-title">💡 项目亮点</h2>
+            
+            <div class="module-grid">
+                <div class="module-card">
+                    <h3><span class="icon">🚀</span>技术创新</h3>
+                    <div class="content">
+                        <ul style="list-style: none; padding-left: 0;">
+                            <li style="padding: 10px 0; color: #666;">✨ LLM驱动的智能差异分析</li>
+                            <li style="padding: 10px 0; color: #666;">✨ 结构化Reasoning思维链</li>
+                            <li style="padding: 10px 0; color: #666;">✨ 自动化文献检索与爬虫</li>
+                            <li style="padding: 10px 0; color: #666;">✨ 闭环Review反馈机制</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="module-card">
+                    <h3><span class="icon">📈</span>效率提升</h3>
+                    <div class="content">
+                        <ul style="list-style: none; padding-left: 0;">
+                            <li style="padding: 10px 0; color: #666;">⏱️ 报告生成时间缩短 60-80%</li>
+                            <li style="padding: 10px 0; color: #666;">⏱️ 人工工作量减少 70%+</li>
+                            <li style="padding: 10px 0; color: #666;">⏱️ Review周期缩短 50%+</li>
+                            <li style="padding: 10px 0; color: #666;">⏱️ 并发处理能力 3x</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="module-card">
+                    <h3><span class="icon">🎯</span>质量保障</h3>
+                    <div class="content">
+                        <ul style="list-style: none; padding-left: 0;">
+                            <li style="padding: 10px 0; color: #666;">🔒 文档解析100%准确</li>
+                            <li style="padding: 10px 0; color: #666;">🔒 完整的数据来源追溯</li>
+                            <li style="padding: 10px 0; color: #666;">🔒 三级Review质量把关</li>
+                            <li style="padding: 10px 0; color: #666;">🔒 规则库持续优化</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="module-card">
+                    <h3><span class="icon">🔄</span>可扩展性</h3>
+                    <div class="content">
+                        <ul style="list-style: none; padding-left: 0;">
+                            <li style="padding: 10px 0; color: #666;">🔧 模块化架构设计</li>
+                            <li style="padding: 10px 0; color: #666;">🔧 多产品线快速适配</li>
+                            <li style="padding: 10px 0; color: #666;">🔧 规则库灵活配置</li>
+                            <li style="padding: 10px 0; color: #666;">🔧 后续升级路径清晰</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer: Deliverables -->
+        <div class="footer">
+            <h3>📦 11月27日交付物清单</h3>
+            <div class="deliverables">
+                <div class="deliverable-item">
+                    <div class="icon">🖥️</div>
+                    <p>可运行的UI界面</p>
+                </div>
+                <div class="deliverable-item">
+                    <div class="icon">📄</div>
+                    <p>完整CER生成Demo</p>
+                </div>
+                <div class="deliverable-item">
+                    <div class="icon">💬</div>
+                    <p>Chatbot交互演示</p>
+                </div>
+                <div class="deliverable-item">
+                    <div class="icon">✅</div>
+                    <p>Review流程展示</p>
+                </div>
+                <div class="deliverable-item">
+                    <div class="icon">📊</div>
+                    <p>技术文档 + PPT</p>
+                </div>
+            </div>
+            
+            <div style="margin-top: 40px; padding-top: 30px; border-top: 1px solid rgba(255,255,255,0.2);">
+                <p style="font-size: 18px; opacity: 0.8;">
+                    <strong>后续规划：</strong> Phase 4自然语言理解升级 | Phase 5多产品线适配 | Phase 6云端部署与API开放
+                </p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
